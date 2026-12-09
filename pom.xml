@@ -5,7 +5,7 @@
   <groupId>com.modcron</groupId>
   <!-- The plugin id (Modcron-Plugin-Id) is this artifact id: permanent. -->
   <artifactId>modcron-nodes-proxmox</artifactId>
-  <version>0.1.0</version>
+  <version>0.1.1-SNAPSHOT</version>
   <name>Modcron Proxmox nodes</name>
   <description>Proxmox VE nodes for Modcron: Proxmox Status, List, Power, Snapshot and Call, for the virtual machines and containers of a Proxmox server.</description>
   <url>https://github.com/modcron/modcron-nodes-proxmox</url>
