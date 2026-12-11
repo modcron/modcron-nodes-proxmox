@@ -14,7 +14,7 @@ Under Services, create a **Proxmox server** service and pick it in each node's *
 |---|---|
 | Address | `https://pve.example.com:8006`: https, the host and the port. Any Proxmox node of a cluster will do. `http://` is refused, because the token travels with every call. |
 | API token ID | `user@realm!tokenname`, such as `modcron@pve!flows`. Make a token under Datacenter, Permissions, API Tokens. |
-| API token secret | The secret Proxmox showed once. A secret field: kept in the secrets store, never shown again, never written to a log line, an error or a Modcron message. |
+| API token secret | The secret Proxmox showed once. A secret field: kept in the server's encrypted secrets file, never shown again, never written to a log line, an error or a Modcron message. |
 | Trusted certificate fingerprint | Optional. The SHA-256 fingerprint of the server's certificate, see below. |
 
 User names and passwords (login tickets) are not supported in this version, only API tokens.

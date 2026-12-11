@@ -10,7 +10,7 @@ import tools.jackson.databind.JsonNode;
 
 /**
  * A node's client of its Proxmox server, kept between Modcron messages and made again when the
- * service's settings change (a token secret changed in the secrets store restarts no node). A
+ * service's settings change (a token secret changed in the server's encrypted secrets file restarts no node). A
  * client that is replaced while another worker is still using it is closed when that worker is
  * done, never under it.
  */

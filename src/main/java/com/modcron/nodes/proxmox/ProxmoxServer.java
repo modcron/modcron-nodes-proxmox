@@ -43,7 +43,7 @@ public record ProxmoxServer(
             required = true,
             help =
                 "The secret Proxmox showed once when the token was made (a UUID). Kept in the"
-                    + " secrets store; never shown again, never written to a log line, an error or"
+                    + " server's encrypted secrets file; never shown again, never written to a log line, an error or"
                     + " a Modcron message.")
         String tokenSecret,
     @Field(
