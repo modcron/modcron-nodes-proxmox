@@ -61,7 +61,7 @@ public final class TwoAtTheLimit {
               ProxmoxServer.class,
               Once.class,
               Words.class)) {
-        System.out.println("Working memory: " + (server.workBytes() >> 20) + " MiB");
+        System.out.println("Working memory: " + (server.workBytes() >> 20) + " MB");
         server.service("pve", new ProxmoxServer(pve.address(), FakePve.TOKEN_ID, FakePve.SECRET, pve.fingerprint()));
         server.node("once-a", "proxmox-limit-once", Map.of());
         server.node("once-b", "proxmox-limit-once", Map.of());
