@@ -130,11 +130,11 @@ public class ProxmoxCall implements ProcessNode<ProxmoxCall.Config> {
                       + " not have been carried out).")
           Integer timeoutSeconds,
       @Field(
-              label = "Largest answer (MiB)",
+              label = "Largest answer (MB)",
               kind = FieldKind.NUMBER,
               defaultValue = "" + DEFAULT_ANSWER_MIB,
               help =
-                  "The largest answer read, 1 to 8 MiB. A larger one is refused in words. The answer"
+                  "The largest answer read, 1 to 8 MB. A larger one is refused in words. The answer"
                       + " is held in the server's working memory while the Modcron message goes"
                       + " on.")
           Integer answerMib,
@@ -381,7 +381,7 @@ public class ProxmoxCall implements ProcessNode<ProxmoxCall.Config> {
       problems.add(Problem.error("timeoutSeconds", "From 1 to " + MAX_TIMEOUT + "."));
     }
     if (c.answerMib() != null && (c.answerMib() < 1 || c.answerMib() > MAX_ANSWER_MIB)) {
-      problems.add(Problem.error("answerMib", "From 1 to " + MAX_ANSWER_MIB + " MiB."));
+      problems.add(Problem.error("answerMib", "From 1 to " + MAX_ANSWER_MIB + " MB."));
     }
     if (c.waitSeconds() != null
         && (c.waitSeconds() < 1 || c.waitSeconds() > Tasks.MAX_WAIT_SECONDS)) {

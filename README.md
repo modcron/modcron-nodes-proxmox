@@ -53,7 +53,7 @@ The status and resources of a **virtual machine**, a **container** or a **Proxmo
 
 ### Proxmox List (`proxmox-list`)
 
-The **Proxmox nodes**, **virtual machines**, **containers**, both kinds of guest, or **storage** of the cluster, from one `GET /cluster/resources`. Filters: Proxmox node, status, name contains, tag; the list is cut at *Most entries* (default 500, at most 5000). The result is `{items, count, total, truncated}`. It only reads. The answer is read up to 8 MiB.
+The **Proxmox nodes**, **virtual machines**, **containers**, both kinds of guest, or **storage** of the cluster, from one `GET /cluster/resources`. Filters: Proxmox node, status, name contains, tag; the list is cut at *Most entries* (default 500, at most 5000). The result is `{items, count, total, truncated}`. It only reads. The answer is read up to 8 MB.
 
 ### Proxmox Power (`proxmox-power`)
 
@@ -89,7 +89,7 @@ When a node is simulated (the editor's simulate), reads run and changes do not:
 
 ## Limits
 
-Answers are read up to 4 MiB (Call: *Largest answer*, up to 8 MiB; List: 8 MiB) and counted in the server's working memory, so a flow at the smallest server size (a 128 MB heap) ends in a result or a refusal in words, never an exit. A call that gets no answer in 30 s fails (Call: *Time limit*, up to 300 s). A wait for a task is at most 3600 s. A Call carries at most 100 parameters.
+Answers are read up to 4 MB (Call: *Largest answer*, up to 8 MB; List: 8 MB) and counted in the server's working memory, so a flow at the smallest server size (a 128 MB heap) ends in a result or a refusal in words, never an exit. A call that gets no answer in 30 s fails (Call: *Time limit*, up to 300 s). A wait for a task is at most 3600 s. A Call carries at most 100 parameters.
 
 ## Build
 
