@@ -91,6 +91,11 @@ class CatalogueTest {
       for (var f : s.fields()) {
         assertThat(f.help()).as(f.name()).isNotBlank();
       }
+      assertThat(s.fields().get(2).help())
+          .contains("The secret Proxmox showed once when the token was made (a UUID).")
+          .contains("encrypted secrets file")
+          .doesNotContain("secrets store")
+          .contains("never shown again, never written to a log line, an error or a Modcron message");
       assertThat(s.fields().get(3).help()).contains("There is no way to accept any certificate");
     } finally {
       engine.shutdown(java.time.Duration.ZERO);

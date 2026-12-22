@@ -170,6 +170,16 @@ class CallTest {
     var c =
         new ProxmoxCall.Config("pve", "PATCH", "nodes", List.of(new ProxmoxCall.Parameter("", "x"), new ProxmoxCall.Parameter("a", "1"), new ProxmoxCall.Parameter("a", "2")), "bad path!", null, 0, 0, 99, "x");
     assertThat(new ProxmoxCall().validate(c, null)).extracting(p -> p.field()).contains("method", "path", "parameters", "parametersFrom", "waitSeconds", "timeoutSeconds", "answerMib", "resultPath");
+    // the words of each range check, as the draft shows them
+    assertThat(new ProxmoxCall().validate(c, null))
+        .filteredOn(p -> p.field().equals("answerMib"))
+        .extracting(p -> p.message())
+        .containsExactly("From 1 to 8 MB.")
+        .noneMatch(m -> m.matches(".*[KMG]iB.*"));
+    assertThat(new ProxmoxCall().validate(c, null))
+        .filteredOn(p -> p.field().equals("timeoutSeconds") || p.field().equals("waitSeconds"))
+        .extracting(p -> p.message())
+        .allMatch(m -> m.startsWith("From 1 to ") && m.endsWith("."));
     var literal = new ProxmoxCall.Config("pve", "GET", "/a/../b", null, null, null, null, null, null, null);
     assertThat(new ProxmoxCall().validate(literal, null)).extracting(p -> p.field()).contains("path");
     var fine = new ProxmoxCall.Config("pve", "GET", "/nodes/{{payload.n}}/status", null, null, null, null, null, null, null);
