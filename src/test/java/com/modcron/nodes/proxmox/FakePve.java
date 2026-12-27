@@ -607,7 +607,7 @@ final class FakePve implements AutoCloseable {
 
   private Answer taskStatus(String node, String upid) {
     Task t = tasks.get(upid);
-    if (t == null) {
+    if (t == null || !t.node.equals(node)) {
       return error(500, "no such task");
     }
     boolean running = t.looksLeft.getAndDecrement() > 0;
