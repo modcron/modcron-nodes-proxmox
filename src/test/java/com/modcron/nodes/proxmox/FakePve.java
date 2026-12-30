@@ -205,6 +205,15 @@ final class FakePve implements AutoCloseable {
     return this;
   }
 
+  /** Runs once a command has started its task, before Proxmox answers it. */
+  volatile Runnable afterCommand = () -> {};
+
+  /** Every task started so far has ended. */
+  FakePve endTasks() {
+    tasks.values().forEach(t -> t.looksLeft.set(0));
+    return this;
+  }
+
   /** The next task ends with this exit status. */
   FakePve nextTaskExit(String exit) {
     nextExit = exit;
@@ -600,6 +609,7 @@ final class FakePve implements AutoCloseable {
             node, counter.incrementAndGet(), 0x5000, 0x67A0B1C2, type, vmid, TOKEN_ID);
     tasks.put(upid, new Task(node, nextExit, taskLooks));
     nextExit = "OK";
+    afterCommand.run();
     ObjectNode n = F.objectNode();
     n.put("data", upid);
     return new Answer(200, n.toString());

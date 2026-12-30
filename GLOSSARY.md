@@ -44,4 +44,4 @@ _Avoid_: pinned certificate (in texts for people), thumbprint, "ignore TLS error
 **Wait for the task** — A setting of the Power, Snapshot and Call nodes. Off: the result is the task id. On: the node
 waits until the task ends, for at most **Wait up to** seconds, and writes how it ended. A task that ends in an error, or
 that is still running when the wait is up, goes to the error output with its task id. The wait holds one worker of the
-node.
+node. A wait cut by a server stop, a deploy or a plugin update goes on with the same task afterwards.

@@ -188,6 +188,13 @@ public class ProxmoxSnapshot implements ProcessNode<ProxmoxSnapshot.Config> {
   @Override
   public Outputs onMessage(Message in, NodeHost<Config> host) throws Exception {
     Config c = host.config();
+    StartedTask left = StartedTask.of(host, in);
+    if (left != null) {
+      // before any field is read: whatever a deploy has changed since, the change has been made
+      try (Connection.Use use = left.client(host, in, connection, c.server(), ProxmoxApi.DEFAULT_ANSWER_CAP)) {
+        return finish(in, host, use.api(), left);
+      }
+    }
     String op = Support.blank(c.operation()) ? LIST : c.operation().strip();
     if (!OPERATIONS.contains(op)) {
       throw new NodeError("Unknown operation '" + op + "': " + String.join(", ", OPERATIONS));
@@ -331,11 +338,21 @@ public class ProxmoxSnapshot implements ProcessNode<ProxmoxSnapshot.Config> {
       result.put("snapshot", snap);
       result.put("waited", false);
       if (wait) {
-        result.setAll(Tasks.await(api, upid, waitSeconds, time -> pause(host, time)));
+        return finish(in, host, api, StartedTask.keep(host, in, upid, result));
       }
       connection.worked(host);
       return Outputs.to("out", Support.write(in, c.resultPath(), result));
     }
+  }
+
+  /** Waits for the task and gives its end as the result. */
+  private Outputs finish(Message in, NodeHost<Config> host, ProxmoxApi api, StartedTask task)
+      throws NodeError {
+    Config c = host.config();
+    int waitSeconds = ProxmoxPower.seconds(c.waitSeconds(), DEFAULT_WAIT);
+    ObjectNode result = task.await(host, in, api, waitSeconds, time -> pause(host, time));
+    connection.worked(host);
+    return Outputs.to("out", Support.write(in, c.resultPath(), result));
   }
 
   /** The snapshots of a list answer without Proxmox's "current" (the guest itself), with a time. */

@@ -184,6 +184,13 @@ public class ProxmoxCall implements ProcessNode<ProxmoxCall.Config> {
   @Override
   public Outputs onMessage(Message in, NodeHost<Config> host) throws Exception {
     Config c = host.config();
+    StartedTask left = StartedTask.of(host, in);
+    if (left != null) {
+      // before any field is read: whatever a deploy has changed since, the change has been made
+      try (Connection.Use use = left.client(host, in, connection, c.server(), answerCap(c))) {
+        return finish(in, host, use.api(), left);
+      }
+    }
     String method = Support.blank(c.method()) ? "GET" : c.method().strip().toUpperCase(java.util.Locale.ROOT);
     if (!METHODS.contains(method)) {
       throw new NodeError("Unknown method '" + method + "': " + String.join(", ", METHODS));
@@ -228,15 +235,23 @@ public class ProxmoxCall implements ProcessNode<ProxmoxCall.Config> {
         }
         throw e;
       }
-      JsonNode result = data;
       if (wait && Tasks.isUpid(data)) {
-        ObjectNode r = Tasks.started(data.asString());
-        r.setAll(Tasks.await(api, data.asString(), waitSeconds, time -> pause(host, time)));
-        result = r;
+        String upid = data.asString();
+        return finish(in, host, api, StartedTask.keep(host, in, upid, Tasks.started(upid)));
       }
       connection.worked(host);
-      return Outputs.to("out", Support.write(in, c.resultPath(), result));
+      return Outputs.to("out", Support.write(in, c.resultPath(), data));
     }
+  }
+
+  /** Waits for the task and gives its end as the result. */
+  private Outputs finish(Message in, NodeHost<Config> host, ProxmoxApi api, StartedTask task)
+      throws NodeError {
+    Config c = host.config();
+    int waitSeconds = ProxmoxPower.seconds(c.waitSeconds(), DEFAULT_WAIT);
+    ObjectNode result = task.await(host, in, api, waitSeconds, time -> pause(host, time));
+    connection.worked(host);
+    return Outputs.to("out", Support.write(in, c.resultPath(), result));
   }
 
   /** The rendered path, checked: under /api2/json, no query, no way out of it. */

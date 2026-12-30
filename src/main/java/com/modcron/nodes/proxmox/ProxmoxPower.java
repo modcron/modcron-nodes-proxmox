@@ -155,6 +155,13 @@ public class ProxmoxPower implements ProcessNode<ProxmoxPower.Config> {
   @Override
   public Outputs onMessage(Message in, NodeHost<Config> host) throws Exception {
     Config c = host.config();
+    StartedTask left = StartedTask.of(host, in);
+    if (left != null) {
+      // before any field is read: whatever a deploy has changed since, the change has been made
+      try (Connection.Use use = left.client(host, in, connection, c.server(), ProxmoxApi.DEFAULT_ANSWER_CAP)) {
+        return finish(in, host, use.api(), left);
+      }
+    }
     String action = Support.blank(c.action()) ? START : c.action().strip();
     if (!ACTIONS.contains(action)) {
       throw new NodeError("Unknown action '" + action + "': " + String.join(", ", ACTIONS));
@@ -243,12 +250,21 @@ public class ProxmoxPower implements ProcessNode<ProxmoxPower.Config> {
       result.put("action", action);
       result.put("waited", false);
       if (wait) {
-        ObjectNode end = Tasks.await(api, upid, waitSeconds, time -> pause(host, time));
-        result.setAll(end);
+        return finish(in, host, api, StartedTask.keep(host, in, upid, result));
       }
       connection.worked(host);
       return Outputs.to("out", Support.write(in, c.resultPath(), result));
     }
+  }
+
+  /** Waits for the task and gives its end as the result. */
+  private Outputs finish(Message in, NodeHost<Config> host, ProxmoxApi api, StartedTask task)
+      throws NodeError {
+    Config c = host.config();
+    int waitSeconds = seconds(c.waitSeconds(), DEFAULT_WAIT);
+    ObjectNode result = task.await(host, in, api, waitSeconds, time -> pause(host, time));
+    connection.worked(host);
+    return Outputs.to("out", Support.write(in, c.resultPath(), result));
   }
 
   static String phrase(String action) {

@@ -17,3 +17,8 @@ Rejected: trusting HTTP's idea of idempotent methods.
 
 **Consequences:** A change that fails to connect at all is not tried again either (nothing was sent, and the next Modcron
 message can send it).
+
+**Note 30 Dec 2026:** while a node waits for a task it keeps the task id in its node context, by message id: a server
+stop, a deploy or a plugin update that falls in the wait puts the message back into the inbox, and the node, handling it
+again, goes on waiting for that task whatever the node's settings are by then. This does not hold for a server that is
+killed before it saved the context, or for a context that is full: the command may then be sent again.

@@ -47,6 +47,17 @@ final class Tasks {
     }
   }
 
+  /** What an error says when a task was started and how it went could not be asked. */
+  static String notKnown(String upid, NodeError why) {
+    return "Proxmox started the task "
+        + upid
+        + ", but asking how it went failed: "
+        + why.getMessage()
+        + ". The task may still be running or may have ended: "
+        + howToCheck(upid)
+        + " before sending the command again";
+  }
+
   /** A started task, as a result: its id and Proxmox node, not waited for. */
   static ObjectNode started(String upid) throws NodeError {
     ObjectNode o = Support.F.objectNode();
@@ -58,19 +69,21 @@ final class Tasks {
 
   /**
    * Waits for a task to end, looking at once and then every 1 to 5 seconds, for at most {@code
-   * limitSeconds} (counted in the waits between looks).
+   * limitSeconds} (counted in the waits between looks, on from {@code already}). Looks at least
+   * once, however long it has waited already.
    *
+   * @param already the seconds waited before, for a wait that was cut and goes on
    * @return the task's end: {@code upid}, {@code node}, {@code waited}, {@code finished}, {@code
    *     exitstatus} as Proxmox says it, {@code ok} (OK, or OK with warnings), {@code warnings},
    *     {@code seconds} and {@code summary} in words
    * @throws NodeError in words if the task ended in an error, did not end in time, or could not be
    *     looked at; each says the task's id and how to check it
    */
-  static ObjectNode await(ProxmoxApi api, String upid, int limitSeconds, Pause pause)
+  static ObjectNode await(ProxmoxApi api, String upid, long already, int limitSeconds, Pause pause)
       throws NodeError {
     String node = nodeOf(upid);
     String path = "/nodes/" + node + "/tasks/" + upid + "/status";
-    long waited = 0;
+    long waited = already;
     int looks = 0;
     while (true) {
       JsonNode st;
@@ -84,17 +97,7 @@ final class Tasks {
         if (e.kind() == CallFailed.Kind.STOPPED) {
           throw e;
         }
-        throw new ProxmoxError(
-            "Proxmox started the task "
-                + upid
-                + ", but asking how it went failed: "
-                + e.getMessage()
-                + ". The task may still be running or may have ended: "
-                + howToCheck(upid)
-                + " before sending the command again",
-            e.kind(),
-            e.status(),
-            false);
+        throw new ProxmoxError(notKnown(upid, e), e.kind(), e.status(), false);
       }
       if ("stopped".equals(st.path("status").asString(""))) {
         return ended(upid, node, st.path("exitstatus").asString(""), waited);
