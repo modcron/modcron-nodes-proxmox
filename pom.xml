@@ -26,6 +26,9 @@
     <!-- The Modcron build whose engine and test harness the tests run on. -->
     <modcron.version>0.3.0-SNAPSHOT</modcron.version>
     <kit.version>0.1.0-SNAPSHOT</kit.version>
+    <!-- The commit of the plugin kit this plugin is built on, recorded in the jar's manifest (Modcron-Kit): set it
+         to the kit in the local Maven repository before a release. -->
+    <modcron.kit.commit>9c0c1a840aaa19de5e2975f31869c77edd9be013</modcron.kit.commit>
     <jackson.version>3.3.1</jackson.version>
     <asm.version>9.11.1</asm.version>
     <pmd.version>7.31.0</pmd.version>
@@ -164,6 +167,7 @@
               <Modcron-Plugin-Name>${project.name}</Modcron-Plugin-Name>
               <Modcron-Plugin-Version>${project.version}</Modcron-Plugin-Version>
               <Modcron-Plugin-Repository>modcron/modcron-nodes-proxmox</Modcron-Plugin-Repository>
+              <Modcron-Kit>${modcron.kit.commit}</Modcron-Kit>
             </manifestEntries>
           </archive>
         </configuration>
