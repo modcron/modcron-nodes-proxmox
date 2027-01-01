@@ -24,7 +24,7 @@ class StatusAndListTest {
     pve.close();
   }
 
-  // ---------------------------------------------------------------- Proxmox Status
+  // Proxmox Status
 
   @Test
   void aVirtualMachinesStatusIsFoundByItsIdWhereverItRuns() {
@@ -118,7 +118,7 @@ class StatusAndListTest {
     assertThat(new ProxmoxStatus().validate(bad, null)).extracting(p -> p.field()).contains("node", "vmid", "resultPath");
   }
 
-  // ---------------------------------------------------------------- Proxmox List
+  // Proxmox List
 
   JsonNode list(Map<String, ?> config, String in) {
     try (NodeHarness h = pve.list(config).start()) {

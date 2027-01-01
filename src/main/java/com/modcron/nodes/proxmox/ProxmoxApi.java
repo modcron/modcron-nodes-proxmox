@@ -77,7 +77,7 @@ final class ProxmoxApi implements AutoCloseable {
     this.simulating = simulating;
   }
 
-  // ---------------------------------------------------------------- making a client
+  // making a client
 
   /**
    * The service's settings as they are now: the server fills in its secret fields at each call, so
@@ -268,7 +268,7 @@ final class ProxmoxApi implements AutoCloseable {
     return http.scrub(text);
   }
 
-  // ---------------------------------------------------------------- calls
+  // calls
 
   /**
    * A read: tried again after a lost connection or a 502, 503 or 504.
@@ -449,7 +449,7 @@ final class ProxmoxApi implements AutoCloseable {
     return "its certificate is not trusted or does not match its address";
   }
 
-  // ---------------------------------------------------------------- Proxmox's own words
+  // Proxmox's own words
 
   /**
    * An error answer in Proxmox's words, for the kit ({@code errorWords}): what each refusal means

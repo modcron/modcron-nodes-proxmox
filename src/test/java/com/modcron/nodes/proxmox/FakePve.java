@@ -232,7 +232,7 @@ final class FakePve implements AutoCloseable {
         .toList();
   }
 
-  // ---------------------------------------------------------------- handling
+  // handling
 
   private void handle(HttpExchange x) throws IOException {
     requests.incrementAndGet();
@@ -335,7 +335,7 @@ final class FakePve implements AutoCloseable {
     return m;
   }
 
-  // ---------------------------------------------------------------- the API
+  // the API
 
   interface Streamed {
     void write(OutputStream out) throws IOException;
