@@ -15,7 +15,7 @@ import java.util.List;
 import java.util.Map;
 
 /**
- * The limit test's work, run by {@link LimitTest} in a JVM of its own at 128 MB, the smallest
+ * The limit test's work, run by {@link LimitTest} in a JVM of its own at 128 MB, a small
  * server: in a real engine with working memory sized as a server sizes it ({@link SmallServer}),
  * two at once: Proxmox List and Proxmox Call each read the resource index of a server with {@value
  * #GUESTS} guests (an answer as large as the largest a call reads, 8 MiB). Each must end in a result
